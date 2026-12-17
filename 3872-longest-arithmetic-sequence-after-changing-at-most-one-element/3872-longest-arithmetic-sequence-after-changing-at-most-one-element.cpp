@@ -1,78 +1,62 @@
-
 class Solution {
 public:
     int longestArithmetic(vector<int>& nums) {
-        int n = nums.size();
+        int n=nums.size();
 
-        vector<int> d(n, 0);
+        vector<int>diff(n,0);
 
-        for(int i = 1; i < n; i++) {
-            d[i] = nums[i] - nums[i-1];
+        for(int i=1;i<n;i++){
+            diff[i]=nums[i]-nums[i-1];
         }
 
-        // L[i] = longest arithmetic subarray ending at i
-        // R[i] = longest arithmetic subarray starting at i
+        vector<int>left(n,2);
+        vector<int>right(n,2);
 
-        vector<int> L(n, 2), R(n, 2);
+        left[0]=1;
+        right[n-1]=1;
 
-        L[0] = 1;
-        R[n-1] = 1;
+        for(int i=2;i<n;i++){
+            if(diff[i]==diff[i-1]){
+                left[i]=left[i-1]+1;
+            }
 
-        for(int i = 2; i < n; i++) {
-            if(d[i] == d[i-1]) {
-                L[i] = L[i-1] + 1;
+        }
+        for(int i=n-3;i>=0;i--){
+            if(diff[i+2]==diff[i+1]){
+                right[i]=right[i+1]+1;
             }
         }
 
-        for(int i = n-3; i >= 0; i--) {
-            if(d[i+1] == d[i+2]) {
-                R[i] = R[i+1] + 1;
+        int ans=0;
+
+        for(int i=0;i<n;i++){
+
+            ans=max(ans,max(left[i],right[i]));
+
+            if(i>0){
+                ans=max(ans,left[i-1]+1);
             }
-        }
-
-        int ans = 3;
-
-        for(int i = 0; i < n; i++) {
-
-            // Existing arithmetic subarrays
-            ans = max(ans, max(L[i], R[i]));
-
-            // Replace nums[i], extend from left
-            if(i > 0) {
-                ans = max(ans, L[i-1] + 1);
+            if(i<n-1){
+                ans=max(ans,right[i+1]+1);
             }
+            if(i>0 && i<n-1){
+                int sum =nums[i-1]+nums[i+1];
 
-            // Replace nums[i], extend from right
-            if(i+1 < n) {
-                ans = max(ans, R[i+1] + 1);
-            }
-
-            // Replace nums[i], join left and right
-            if(i > 0 && i < n-1) {
-
-                int sum = nums[i-1] + nums[i+1];
-
-                if(sum % 2 == 0) {
-
-                    int diff = (nums[i+1] - nums[i-1]) / 2;
-
-                    int len = 3;
-
-                    // Extend into left arithmetic segment
-                    if(i > 1 && d[i-1] == diff) {
-                        len += L[i-1] - 1;
+                if(sum%2==0){
+                    int d=(nums[i+1]-nums[i-1])/2;
+                    int len=3;
+                    if(i<n-2 && diff[i+2]==d){
+                        len+=right[i+1]-1;
                     }
-
-                    // Extend into right arithmetic segment
-                    if(i < n-2 && d[i+2] == diff) {
-                        len += R[i+1] - 1;
+                    if(i>1 && diff[i-1]==d){
+                        len+=left[i-1]-1;
                     }
-
-                    ans = max(ans, len);
+                    ans=max(ans,len);
                 }
             }
         }
+        return min(ans,n);
 
-        return min(ans, n);
+
     }
 };
